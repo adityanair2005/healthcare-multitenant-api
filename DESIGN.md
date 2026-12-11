@@ -237,3 +237,19 @@ The test suite covers:
 The system provides a modular and secure REST API for managing healthcare operations across multiple branches.
 
 Its tenant-isolation strategy, JWT authentication, role-based permissions, database constraints, validation, and automated testing help protect branch-level data and maintain reliable healthcare records.
+
+## Seven-Year Data Retention Policy
+
+The healthcare system follows a minimum seven-year data-retention requirement.
+
+- Patient, doctor, and appointment records are not physically deleted through the application.
+- Delete operations use soft deletion by recording deletion metadata such as `deleted_at` and `deleted_by`.
+- Soft-deleted records remain stored in the database and can be restored through the available restore functionality.
+- Normal listing and retrieval operations exclude soft-deleted records where applicable.
+- Tenant isolation applies to record access and restoration operations.
+
+### Implementation Scope
+
+The current implementation provides soft deletion and restoration, with no application-level physical purge operation. Records are therefore retained beyond the required seven-year minimum.
+
+An automated retention monitoring or archival scheduler is not currently implemented and would be a future production enhancement.

@@ -227,3 +227,55 @@ The automated tests cover:
 The backend API includes authentication, multi-tenant data isolation, CRUD operations, role-based access control, database migrations, validation, pagination, and automated tests.
 
 **Developed as a Healthcare Multi-Tenant REST API project.**
+
+## Frontend – CareFlow Dashboard
+
+The project includes a React-based healthcare dashboard called CareFlow.
+
+### Run the Backend
+
+Open a terminal in the project root:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+uvicorn app.main:app --reload --port 8010
+```
+
+Backend API: `http://127.0.0.1:8010`
+
+Swagger documentation: `http://127.0.0.1:8010/docs`
+
+### Run the Frontend
+
+Open a second terminal:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend dashboard: `http://localhost:5173/`
+
+### Demo Login Credentials
+
+| Branch | Email | Password |
+|---|---|---|
+| Branch A | admin.a@healthcare.com | AdminA@123 |
+| Branch B | admin.b@healthcare.com | AdminB@123 |
+
+These are demonstration credentials for the local project.
+
+## Seven-Year Data Retention Policy
+
+The application follows a minimum seven-year data-retention requirement.
+
+- Records are not physically deleted through the application.
+- Delete operations use soft deletion with `deleted_at` and `deleted_by` metadata.
+- Soft-deleted records remain stored and can be restored through the available restore functionality.
+- Normal retrieval operations exclude soft-deleted records where applicable.
+- Tenant isolation applies to record access and restoration.
+
+The current implementation provides soft deletion and restoration, with no application-level physical purge operation. Records are therefore retained beyond the required seven-year minimum.
+
+Automated retention monitoring or archival scheduling is not currently implemented and is a possible future production enhancement.
