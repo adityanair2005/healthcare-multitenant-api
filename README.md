@@ -4,37 +4,46 @@
 
 The Healthcare Multi-Tenant REST API is a secure backend application designed for a multi-branch healthcare management system.
 
-It supports multiple healthcare branches using a shared database while ensuring that each branch can access only its own data.
+It enables multiple healthcare branches to operate using a shared database while ensuring that each branch can access only its own data.
 
-The application is developed using Python, FastAPI, SQLAlchemy, and MySQL.
+The application is built using Python, FastAPI, SQLAlchemy, and MySQL. It provides authentication, role-based access control, patient management, doctor management, appointment management, and branch-level data isolation.
+
+The project also includes a React-based frontend dashboard called **CareFlow** for interacting with the API.
 
 ## Key Features
 
-- **Multi-Tenant Architecture:** Branch-level data isolation.
-- **Authentication:** Secure login using JWT tokens.
-- **Role-Based Access Control:** Separate permissions for administrators and staff.
-- **Patient Management:** Create, view, update, soft-delete, and restore patient records.
-- **Doctor Management:** Manage doctor information.
+- **Multi-Tenant Architecture:** Branch-level data isolation using a shared database.
+- **JWT Authentication:** Secure authentication using JSON Web Tokens.
+- **Role-Based Access Control:** Different permissions for administrators and staff.
+- **Patient Management:** Create, retrieve, update, soft-delete, and restore patient records.
+- **Doctor Management:** Manage doctor information and records.
 - **Appointment Management:** Create and manage appointments.
 - **Branch Management:** Access branch-specific information.
-- **Database Migrations:** Alembic-based schema management.
-- **Input Validation:** Pydantic-based request validation.
+- **Database Migrations:** Database schema management using Alembic.
+- **Input Validation:** Request validation using Pydantic.
 - **Pagination:** Paginated API responses.
-- **Consistent Error Responses:** Standardized error format.
-- **API Documentation:** Interactive Swagger UI.
+- **Consistent Error Handling:** Standardized API error responses.
+- **API Documentation:** Interactive Swagger UI and ReDoc documentation.
+- **Automated Testing:** Tests covering tenant isolation, permissions, validation, and record management.
+- **CareFlow Dashboard:** React-based frontend for interacting with the healthcare system.
+- **Seven-Year Data Retention:** Soft deletion and record restoration support.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python | Backend programming |
+| Python 3.11 | Backend programming |
 | FastAPI | REST API framework |
-| MySQL | Database |
-| SQLAlchemy | ORM |
+| MySQL | Relational database |
+| SQLAlchemy | Object-relational mapping |
 | Alembic | Database migrations |
 | JWT | Authentication |
-| Pydantic | Data validation |
+| Argon2 | Password hashing |
+| Pydantic | Request and data validation |
 | Pytest | Automated testing |
+| React | Frontend development |
+| Vite | Frontend development server |
+| JavaScript | Frontend programming |
 
 ## Project Structure
 
@@ -64,12 +73,27 @@ healthcare-multitenant-api/
 │   ├── services/
 │   └── main.py
 │
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── style.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
 ├── migrations/
+│   └── versions/
+│
 ├── tests/
-├── .env
+│   └── test_tenant_isolation.py
+│
+├── .gitignore
 ├── alembic.ini
 ├── requirements.txt
 ├── seed.py
+├── DESIGN.md
+├── openapi.json
 └── README.md
 ```
 
@@ -78,24 +102,40 @@ healthcare-multitenant-api/
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/adityanair2005/healthcare-multitenant-api.git
 cd healthcare-multitenant-api
 ```
 
 ### 2. Create a Virtual Environment
 
-```bash
+The project uses Python 3.11.
+
+```powershell
 py -3.11 -m venv venv
-venv\Scripts\activate
 ```
 
-### 3. Install Dependencies
+### 3. Activate the Virtual Environment
 
-```bash
+On Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks script execution, run:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\venv\Scripts\Activate.ps1
+```
+
+### 4. Install Backend Dependencies
+
+```powershell
 pip install -r requirements.txt
 ```
 
-### 4. Create the MySQL Database
+### 5. Create the MySQL Database
 
 Open MySQL Command Line Client and execute:
 
@@ -103,7 +143,7 @@ Open MySQL Command Line Client and execute:
 CREATE DATABASE healthcare_db;
 ```
 
-### 5. Configure Environment Variables
+### 6. Configure Environment Variables
 
 Create a `.env` file in the project root:
 
@@ -114,136 +154,187 @@ SECRET_KEY=YOUR_LONG_RANDOM_SECRET
 
 Replace the database password and secret key with your own values.
 
-Never upload `.env` or expose your secret key.
+**Important:** Never upload your `.env` file or expose database credentials and secret keys publicly.
 
-### 6. Apply Database Migrations
+### 7. Apply Database Migrations
 
-```bash
+Run:
+
+```powershell
 alembic upgrade head
 ```
 
-### 7. Create Demo Branches and Users
+This applies the database schema migrations.
 
-```bash
+### 8. Create Demo Branches and Users
+
+Run:
+
+```powershell
 python seed.py
 ```
 
-### 8. Start the API Server
+This initializes the demonstration data and user accounts.
 
-```bash
+### 9. Start the Backend API Server
+
+Run:
+
+```powershell
 uvicorn app.main:app --reload --port 8010
 ```
 
+The backend API will be available at:
+
+`http://127.0.0.1:8010`
+
 ## API Documentation
 
-Once the server is running, open:
+Once the backend server is running, the API documentation is available at:
 
-- Swagger UI: http://127.0.0.1:8010/docs
-- ReDoc: http://127.0.0.1:8010/redoc
-- OpenAPI JSON: http://127.0.0.1:8010/openapi.json
+| Documentation | URL |
+|---|---|
+| Swagger UI | http://127.0.0.1:8010/docs |
+| ReDoc | http://127.0.0.1:8010/redoc |
+| OpenAPI JSON | http://127.0.0.1:8010/openapi.json |
+
+The repository also includes the exported `openapi.json` specification.
 
 ## Authentication
 
-The API uses JWT Bearer authentication.
+The API uses JWT Bearer authentication to protect authenticated endpoints.
 
-Login endpoint:
+**Login endpoint:**
 
 `POST /auth/login`
 
-Demo administrator accounts:
+### Demo Administrator Accounts
 
 | Branch | Email | Password |
 |---|---|---|
 | Branch A | admin.a@healthcare.com | AdminA@123 |
 | Branch B | admin.b@healthcare.com | AdminB@123 |
 
-Use the returned access token in the Swagger Authorize option.
+After logging in, use the returned access token through the Swagger UI **Authorize** option to access protected endpoints.
 
-These are development demo credentials. Change them before any production deployment.
+These credentials are intended for local demonstration and testing only. Replace them before production deployment.
 
-## API Modules
+## API Modules and Operations
 
 | Module | Available Operations |
 |---|---|
 | Authentication | Login |
-| Patients | Create, list, retrieve, update, delete, restore |
-| Doctors | Create, list, retrieve, update, delete, restore |
-| Appointments | Create, list, retrieve, update, delete, restore |
+| Patients | Create, list, retrieve, update, soft-delete, restore |
+| Doctors | Create, list, retrieve, update, soft-delete, restore |
+| Appointments | Create, list, retrieve, update, soft-delete, restore |
 | Branches | Retrieve own branch and branch details |
 | Health | Root and health-check endpoints |
 
+The API provides 23 endpoints across its modules.
+
 ## Multi-Tenant Data Isolation
 
-Every patient, doctor, and appointment query is restricted using the authenticated user's branch ID.
+The application follows a shared-database, multi-tenant architecture.
 
-The branch ID is obtained from the authenticated user rather than trusted from client input.
+Each healthcare branch can access only the records associated with its own branch.
 
-Composite foreign keys also ensure that appointments cannot reference patients or doctors belonging to another branch.
+Tenant isolation is implemented through the following mechanisms:
 
-## Role-Based Permissions
+- Patient, doctor, and appointment queries are restricted using the authenticated user's branch ID.
+- The branch ID is obtained from the authenticated user rather than trusted from client input.
+- Appointment creation validates that the selected patient and doctor belong to the same branch.
+- Composite foreign keys help enforce branch-level data consistency.
+- Access to records belonging to another branch is restricted.
 
-- **Admin:** Can create, update, soft-delete, and restore records.
-- **Staff:** Can view records but cannot perform administrator-only operations.
+Automated tests verify that one branch cannot access another branch's patients, doctors, appointments, or restricted branch information.
+
+## Role-Based Access Control
+
+The application supports two primary roles:
+
+**Administrator (Admin)**
+
+- Create records.
+- View records.
+- Update records.
+- Soft-delete records.
+- Restore deleted records.
+
+**Staff**
+
+- View permitted records.
+- Cannot perform administrator-only create, update, delete, or restore operations.
+
+Permissions are enforced through backend authorization checks.
 
 ## Data Retention and Soft Deletion
 
-The application uses soft deletion for patient, doctor, and appointment records.
+The application follows a minimum seven-year healthcare data-retention requirement.
 
-- Records are not physically removed when deleted.
-- Deleted records can be restored by an administrator.
-- The retention policy requires healthcare records to be preserved for at least seven years.
-- No automatic permanent-deletion or purge process is implemented.
+The implementation uses soft deletion instead of physical deletion.
 
-Production deployment must enforce the retention policy through appropriate operational and backup procedures.
+- Deleted records are marked using `deleted_at` and `deleted_by` metadata.
+- Records are not physically removed through the application.
+- Soft-deleted records remain stored.
+- Administrators can restore records through the available restore functionality.
+- Normal retrieval operations exclude soft-deleted records where applicable.
+- Tenant isolation also applies to record access and restoration.
+
+The current implementation does not include an application-level permanent deletion or purge operation. Records therefore remain stored beyond the required seven-year minimum.
+
+Automated retention monitoring and archival scheduling are not currently implemented. These may be added as future production enhancements.
 
 ## Running Automated Tests
 
-Run:
+Activate the virtual environment and run:
 
-```bash
+```powershell
 pytest -v
 ```
 
-The automated tests cover:
+The automated test suite contains **14 tests**, covering:
 
 - Branch-level tenant isolation.
-- Patient, doctor, appointment, and branch access restrictions.
-- Role-based permissions.
-- Pagination.
-- Soft deletion and restoration.
-- Request validation.
-- Standardized error responses.
+- Prevention of unauthorized patient access.
+- Prevention of unauthorized doctor access.
+- Prevention of unauthorized appointment access.
+- Branch-specific data visibility.
+- Staff viewing permissions.
+- Restrictions on staff administrative operations.
+- Patient list pagination.
+- Patient soft deletion.
+- Patient restoration.
+- Invalid patient age validation.
+- Missing required field validation.
 
-## Security Notes
+**Latest verified test result:**
 
-- Passwords are stored as hashes.
-- JWT tokens protect authenticated endpoints.
-- Branch-level access restrictions are enforced on database queries.
-- Environment variables are used for sensitive configuration.
-- Role-based authorization protects administrative operations.
-
-## Project Status
-
-The backend API includes authentication, multi-tenant data isolation, CRUD operations, role-based access control, database migrations, validation, pagination, and automated tests.
-
-**Developed as a Healthcare Multi-Tenant REST API project.**
+```text
+14 passed, 1 warning
+```
 
 ## Frontend – CareFlow Dashboard
 
-The project includes a React-based healthcare dashboard called CareFlow.
+The project includes a React-based healthcare management dashboard called **CareFlow**.
+
+The dashboard provides an interface for interacting with the healthcare API, including authentication and branch-specific patient management.
 
 ### Run the Backend
 
-Open a terminal in the project root:
+Open a PowerShell terminal in the project root:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 uvicorn app.main:app --reload --port 8010
 ```
 
-Backend API: `http://127.0.0.1:8010`
+Backend API:
 
-Swagger documentation: `http://127.0.0.1:8010/docs`
+`http://127.0.0.1:8010`
+
+Swagger documentation:
+
+`http://127.0.0.1:8010/docs`
 
 ### Run the Frontend
 
@@ -255,7 +346,9 @@ npm install
 npm run dev
 ```
 
-Frontend dashboard: `http://localhost:5173/`
+Frontend dashboard:
+
+`http://localhost:5173/`
 
 ### Demo Login Credentials
 
@@ -264,18 +357,40 @@ Frontend dashboard: `http://localhost:5173/`
 | Branch A | admin.a@healthcare.com | AdminA@123 |
 | Branch B | admin.b@healthcare.com | AdminB@123 |
 
-These are demonstration credentials for the local project.
+Use the demonstration accounts to verify branch-specific access and dashboard functionality.
 
-## Seven-Year Data Retention Policy
+## Security Notes
 
-The application follows a minimum seven-year data-retention requirement.
+The application includes the following security measures:
 
-- Records are not physically deleted through the application.
-- Delete operations use soft deletion with `deleted_at` and `deleted_by` metadata.
-- Soft-deleted records remain stored and can be restored through the available restore functionality.
-- Normal retrieval operations exclude soft-deleted records where applicable.
-- Tenant isolation applies to record access and restoration.
+- Passwords are stored using secure password hashing.
+- JWT tokens are used for authenticated API access.
+- Branch-level access restrictions are enforced in backend queries.
+- Role-based authorization protects administrative operations.
+- Pydantic validates incoming request data.
+- Environment variables are used for sensitive configuration.
+- Appointment relationships are validated to prevent cross-branch references.
 
-The current implementation provides soft deletion and restoration, with no application-level physical purge operation. Records are therefore retained beyond the required seven-year minimum.
+Production deployment should additionally use strong secret keys, HTTPS, secure credential management, database backups, and appropriate operational security controls.
 
-Automated retention monitoring or archival scheduling is not currently implemented and is a possible future production enhancement.
+## Project Status
+
+The Healthcare Multi-Tenant REST API project includes:
+
+- Multi-tenant database architecture.
+- MySQL database integration.
+- Alembic database migrations.
+- JWT authentication.
+- Role-based access control.
+- Patient, doctor, and appointment management.
+- Branch-level tenant isolation.
+- Soft deletion and restoration.
+- Request validation and pagination.
+- Standardized error responses.
+- Interactive API documentation.
+- React-based CareFlow dashboard.
+- Automated tests for core functionality.
+
+**Automated test status: 14 passed.**
+
+**Developed as a Healthcare Multi-Tenant REST API project.**
